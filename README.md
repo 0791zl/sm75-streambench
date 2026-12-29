@@ -1,5 +1,33 @@
 # SM75 Streambench
 
+**Hardware and platforms.** Two RTX 2080 Ti cards modified to 22 GiB each (TU102, compute capability 7.5), NVLink NV2, both on the same CPU NUMA domain. Experiments: vLLM-2080Ti-Definitive v0.3.8 (vLLM 0.34.0/CUDA 13.0/FlashInfer 0.7.3) and a local Turbo SM75 v0.2.0-derived build; Muse Glimmer 1.5 30B INT4.
+
+### What changed and how to reproduce
+
+- **Peer-aware FFN prefill:** reuse already-resident FFN weights on the idle second GPU and exchange intermediate activations over the direct peer path; immediately yield the helper to its own requests. Compare cold 37,713 and 131,192 token inputs, same model, cache state, output budget and quality checks. The report specifies measured TTFT and limitations. Local candidate patch and private fixtures are not yet distributed, so exact reproduction of this candidate requires an independently implemented equivalent, not merely installing the CLI.
+- **Static vLLM KV pool:** use the versioned [upstream SM75 TP2 / 2×262K profile](https://github.com/weicj/vLLM-2080Ti-Definitive/blob/v0.3.8/profiles/muse15-30b/int4_w4a8/2x16G/tp2/dflash2-fp8kv-2x262K-text-image.env): TP2, 2 sequences, 262144 max context, FP8 target KV, FP16 draft KV, depth 7, GPU memory fraction 0.91, batch 1024, long-prefill threshold 512, extensible KV disabled. Same 256185/256158-token natural input lengths and 1536 output tokens, cold cache, compare at least three repeated pairs and serial controls. The cap also changed versus the extensible baseline; the +25.2% startup KV capacity is not a single-flag causal claim.
+- **SM75 JIT:** prebuild the exact FlashInfer modules with a separate `FLASHINFER_WORKSPACE_BASE`, matching CUDA/Torch ABI and architecture; CPU cache load 0.013–0.025 s vs initial 100–247 s module compilation. Startup saving, not decode throughput.
+- **NVLink and NUMA:** `nvidia-smi topo -m`, `nvidia-smi nvlink -s`, `numactl --hardware`; checked peer vs pinned-host roundtrip with identical 512 MiB payload and repeated synchronized copies.
+
+Use [versioned reproduction documentation](https://github.com/weicj/vLLM-2080Ti-Definitive/blob/v0.3.8/docs/muse-glimmer-benchmarks.md) for the upstream synthetic baseline; use our full report and included JSON/verifier for natural-test methodology and the actual measurements. Never confuse synthetic throughput with sustained natural generation.
+
+
+**Dual RTX 2080 Ti (22 GiB × 2, SM75, NVLink): measured results**
+
+| What we measured | Baseline → experiment | Observed result |
+| --- | ---: | ---: |
+| Idle-peer cold prefill, 37,713 input tokens | 1,515.8 → 2,114.1 tok/s | **+39.5%** |
+| Idle-peer cold prefill, 131,192 inputs, 512K allocated context | 1,178.5 → 1,459.8 tok/s | **+23.9%** |
+| 512 MiB checked peer copy vs NUMA-bound host staging | 6.20 → 47.09 GB/s | **7.6× transport**, not model speed |
+| vLLM v0.3.8 two cold natural 256K inputs, static vs extensible KV | 92.01 → 93.13 tok/s aggregate overlap | +1.22%; 3,072 output IDs identical |
+| Local Turbo v0.2.0-derived, same natural long pair | 102.16 → 102.50 tok/s aggregate overlap | Fixed-draft fingerprints matched |
+| vLLM synthetic two-stream repeated continuation, short input | 454.72 tok/s aggregate overlap | **100%** draft acceptance; natural 256K was 16.09% |
+
+[**Download the full hardware case study (English + 中文), anonymized data and offline verifier**](https://github.com/0791zl/sm75-streambench/releases/download/v0.1.0-preview/sm75-case-study-public.tar.gz). These are archived measurements on our physical dual-Turing hardware, **not benchmarks of the preview CLI**. The prefill gains use an idle helper and short outputs; the 512K figure is allocated context, not a full-window input measurement. Natural long pairs did not reach 70 tok/s per lane; the synthetic peak is not representative of those requests. No new v0.3.0 results are claimed. See the report for exact versions, test conditions, limitations, and reproduction steps.
+
+[**Install the v0.1.0 preview wheel or obtain its complete source archive**](https://github.com/0791zl/sm75-streambench/releases/tag/v0.1.0-preview) (the main tree is being imported in stages).
+
+
 Small, engine-independent measurements for **local** OpenAI-compatible chat
 completion services. It is intended for reproducible experiments on older
 accelerators such as NVIDIA SM75 (Turing) and for comparing vLLM, Strata and
