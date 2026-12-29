@@ -1,0 +1,319 @@
+{
+  "schema": "sm75-case-observations/1",
+  "evidence_kind": "archived physical-hardware experiments; anonymized numeric observations",
+  "period": "2026-12-25 to 2026-12-29",
+  "hardware": {
+    "gpu": "RTX 2080 Ti, SM75/Turing",
+    "count": 2,
+    "vram_gib_per_gpu": 22,
+    "interconnect": "NVLink, NV2 observed",
+    "placement": "both GPUs attached to the same CPU NUMA domain"
+  },
+  "official_synthetic": {
+    "release": "vLLM-2080Ti-Definitive v0.3.8",
+    "profile": "Muse Glimmer 1.5 30B INT4, TP2, FP8 target KV, DFlash2 depth 7",
+    "input_tokens_each": 128,
+    "output_tokens_each": 8096,
+    "cache_tokens_each": 0,
+    "decode_overlap_s": 35.553569965064526,
+    "tokens_in_overlap_total": 16167,
+    "aggregate_decode_tok_s": 454.7222688434927,
+    "draft_steps": 2024,
+    "accepted_draft_tokens": 14168,
+    "drafted_tokens": 14168,
+    "short_4k_decode_tok_s": [
+      256.9445356083617,
+      256.54177891425974,
+      257.7357084923298
+    ],
+    "synthetic_32k_prefill_tok_s": 3241.5453950922392,
+    "synthetic_32k_decode_tok_s": 261.6929168094716,
+    "all_six_suite_cases_pass": true
+  },
+  "natural_long": {
+    "fixture_description": "two controlled natural text/code-like inputs; input token fingerprints matched across engines",
+    "input_tokens": [
+      256185,
+      256158
+    ],
+    "output_budget_each": 1536,
+    "completion_tokens_each": [
+      1536,
+      1536
+    ],
+    "cache_tokens_each": [
+      0,
+      0
+    ],
+    "visible_quality_checks_per_arm": 6,
+    "vllm_dynamic": {
+      "max_model_len": 524288,
+      "extensible_kv": true,
+      "startup_pool_tokens": 1911496,
+      "ttft_s": [
+        330.02077263989486,
+        328.1257130629383
+      ],
+      "decode_overlap_s": 30.181074463995174,
+      "tokens_in_overlap": [
+        1535,
+        1242
+      ],
+      "aggregate_decode_tok_s": 92.01130341840053,
+      "effective_combined_prompt_tokens_per_last_ttft_s": 1552.2901563995345,
+      "aggregate_end_to_end_output_tok_s": 8.397025770566612,
+      "draft_steps": 1444,
+      "accepted_draft_tokens": 1626,
+      "drafted_tokens": 10108,
+      "visible_checks_passed": 6,
+      "relative_start_offsets_s": [
+        0.035433596931397915,
+        0.0
+      ],
+      "relative_first_output_offsets_s": [
+        330.05620623682626,
+        328.1257130629383
+      ],
+      "relative_end_offsets_s": [
+        360.2387485289946,
+        365.8438218408264
+      ]
+    },
+    "vllm_static": {
+      "max_model_len": 262144,
+      "extensible_kv": false,
+      "startup_pool_tokens": 2393938,
+      "ttft_s": [
+        329.59157233685255,
+        327.7034661020152
+      ],
+      "decode_overlap_s": 29.818048942135647,
+      "tokens_in_overlap": [
+        1535,
+        1242
+      ],
+      "aggregate_decode_tok_s": 93.1315125744476,
+      "effective_combined_prompt_tokens_per_last_ttft_s": 1554.3217043345917,
+      "aggregate_end_to_end_output_tok_s": 8.416487334542332,
+      "draft_steps": 1444,
+      "accepted_draft_tokens": 1626,
+      "drafted_tokens": 10108,
+      "visible_checks_passed": 6,
+      "relative_start_offsets_s": [
+        0.033239934127777815,
+        0.0
+      ],
+      "relative_first_output_offsets_s": [
+        329.6248122709803,
+        327.7034661020152
+      ],
+      "relative_end_offsets_s": [
+        359.44639389403164,
+        364.9978759419173
+      ]
+    },
+    "vllm_static_vs_dynamic_equal_output_ids": 3072,
+    "vllm_static_vs_dynamic_output_id_count": 3072,
+    "vllm_static_vs_dynamic_native_draft_arrays_equal": true,
+    "turbo_fixed_reference": {
+      "architecture": "two independent 524288-token allocations, fixed draft budget",
+      "overlap_rate_per_lane_tok_s": [
+        56.81184904594796,
+        45.34618496576573
+      ],
+      "overlap_s": 19.362158044008538,
+      "engine_prefill_tok_s_per_lane": [
+        883.7477988104782,
+        920.2303932033702
+      ],
+      "completion_tokens": [
+        1536,
+        1536
+      ],
+      "accepted_draft_tokens": [
+        1028,
+        899
+      ],
+      "drafted_tokens": [
+        4174,
+        4733
+      ],
+      "visible_checks_passed": 6
+    },
+    "turbo_fixed_candidate": {
+      "architecture": "same independent allocations with vision backend candidate",
+      "overlap_rate_per_lane_tok_s": [
+        57.2268714907117,
+        45.27544583601932
+      ],
+      "overlap_s": 18.5751898069866,
+      "engine_prefill_tok_s_per_lane": [
+        874.5483032347923,
+        913.0288628477119
+      ],
+      "completion_tokens": [
+        1536,
+        1536
+      ],
+      "accepted_draft_tokens": [
+        1028,
+        899
+      ],
+      "drafted_tokens": [
+        4174,
+        4733
+      ],
+      "visible_checks_passed": 6
+    },
+    "turbo_auto_budget_candidate": {
+      "overlap_rate_per_lane_tok_s": [
+        58.206708495176755,
+        45.76217371469178
+      ],
+      "overlap_s": 20.169496443821117,
+      "engine_prefill_tok_s_per_lane": [
+        886.2454580374322,
+        920.9631560808168
+      ],
+      "completion_tokens": [
+        1536,
+        1536
+      ],
+      "accepted_draft_tokens": [
+        1020,
+        894
+      ],
+      "drafted_tokens": [
+        3845,
+        4607
+      ],
+      "visible_checks_passed": 6,
+      "decision": "not accepted: output hashes changed and little overlap-throughput gain"
+    },
+    "turbo_fixed_arms_matching_output_hashes": 2,
+    "turbo_auto_vs_fixed_matching_output_hashes": 0,
+    "vllm_vs_turbo_matching_output_hashes": 0,
+    "turbo_raw_output_arrays_retained_for_direct_cross_engine_comparison": false,
+    "cross_engine_rate_collection": "same input fingerprint and budget, approximate comparison of separately instrumented overlap intervals"
+  },
+  "natural_short": {
+    "input_tokens": [
+      4087,
+      4034
+    ],
+    "cache_tokens_each": 0,
+    "output_budget_each": 1536,
+    "dynamic_overlap_tok_s": 130.86614537492613,
+    "static_first_overlap_tok_s": 137.86846976072852,
+    "static_repeat_overlap_tok_s": 119.4541940056436,
+    "later_fixed_depth7_pair_overlap_tok_s": [
+      131.14341867906361,
+      129.77349847081908,
+      136.64338355641956
+    ],
+    "later_pair_raw_ids_all_equal": false,
+    "later_two_serial_runs_raw_ids_equal": true,
+    "later_all_visible_checks_pass": true
+  },
+  "peer_copy": {
+    "one_way_payload_bytes": 536870912,
+    "repetitions": 8,
+    "same_process_peer_gb_s": 47.094,
+    "same_process_peer_ms": 11.4,
+    "numa_local_peer_gb_s": 47.093,
+    "cross_process_ipc_peer_gb_s": 47.102,
+    "isolated_process_ipc_peer_gb_s": 47.104,
+    "isolated_process_ipc_peer_ms": 11.398,
+    "isolated_ipc_open_ms": 3.116,
+    "unbound_pinned_host_roundtrip_gb_s": 2.734,
+    "unbound_pinned_host_roundtrip_ms": 196.363,
+    "numa_local_pinned_host_roundtrip_gb_s": 6.196,
+    "numa_local_pinned_host_roundtrip_ms": 86.648,
+    "all_verify_bad": 0,
+    "scope": "synthetic CUDA copy microbenchmark, not model throughput"
+  },
+  "idle_peer_prefill": [
+    {
+      "allocation_context": 65536,
+      "input_tokens": 37713,
+      "output_tokens": 72,
+      "cached_tokens": 0,
+      "baseline_engine_prefill_tok_s": 1515.795515314406,
+      "candidate_engine_prefill_tok_s": 2114.0471039045774,
+      "baseline_ttft_s": 25.162449961993843,
+      "candidate_ttft_s": 18.115428203949705,
+      "baseline_engine_decode_tok_s": 176.98365020053996,
+      "candidate_engine_decode_tok_s": 176.38042525072103,
+      "fixture_checks_pass": true
+    },
+    {
+      "allocation_context": 524288,
+      "input_tokens": 131192,
+      "output_tokens": 81,
+      "cached_tokens": 0,
+      "baseline_engine_prefill_tok_s": 1178.484236722335,
+      "candidate_engine_prefill_tok_s": 1459.8314023363534,
+      "baseline_ttft_s": 111.98172355489805,
+      "candidate_ttft_s": 90.50657660898287,
+      "baseline_engine_decode_tok_s": 152.78430294071586,
+      "candidate_engine_decode_tok_s": 154.17377311402115,
+      "fixture_checks_pass": true
+    }
+  ],
+  "attention_micro": {
+    "K": 131072,
+    "M": 1536,
+    "same_c6_single_ms": 57.84884,
+    "compact_dual_head_c6_ms": 29.86475,
+    "compact_c6_mismatches": 0,
+    "old_dual_head_c5_ms": 32.92224,
+    "compact_dual_head_c5_ms": 31.72059,
+    "old_dual_payload_bytes": 70227968,
+    "compact_payload_bytes": 54401024,
+    "split_k_c6_ms": 30.48644,
+    "split_k_raw_mismatches": 4879701,
+    "split_k_relative_rms_error": 1.20785875e-07,
+    "scope": "controlled attention kernel wall time including transfers/synchronization; not an inference speedup"
+  },
+  "c40_micro": {
+    "K": 256192,
+    "M": 8,
+    "C": 40,
+    "paired_reps": 11,
+    "baseline_ms_median": 1.31283,
+    "candidate_ms_median": 1.30522,
+    "raw_mismatches": 0,
+    "meta_mismatches": 0,
+    "output_mismatches": 0,
+    "nonfinite": 0,
+    "previous_actual_trace_wall_fraction": 0.1881,
+    "decision": "reject: micro gain too small; no integrated A/B or production promotion"
+  },
+  "flashinfer_cpu_prebuild": {
+    "version": "0.7.3",
+    "architecture": "SM75 only",
+    "module_cold_compile_s": [
+      247.2119088349864,
+      113.6349922560621,
+      100.03362183296122,
+      100.07610363001004
+    ],
+    "module_fresh_cpu_cache_reuse_s": [
+      0.024893115973100066,
+      0.012767287902534008,
+      0.023371753050014377,
+      0.022393862018361688
+    ],
+    "all_four_binary_target_and_cpu_load_verified": true,
+    "scope": "CPU compilation and cache reuse in matching isolated image, not model speed"
+  },
+  "provenance_review": {
+    "raw_sse_archive_sha_matches": 6,
+    "raw_sse_archive_sha_checks": 6,
+    "raw_sse_archives_released": false,
+    "raw_request_contents_released": false,
+    "private_fixture_released": false,
+    "public_arithmetic_recomputable": true,
+    "exact_hardware_runs_repeated_for_this_report": false
+  }
+}
