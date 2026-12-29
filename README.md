@@ -1,5 +1,30 @@
 # SM75 Streambench
 
+## 🇨🇳 双 RTX 2080 Ti 魔改 22GB：SM75 本地大模型长上下文优化实测
+
+两张2018年老显卡，通过NVLink和同一NUMA域协作，探索Muse Glimmer 1.5 30B INT4长上下文预填、并发聚合、缓存与首字延迟。**硬件：2×RTX 2080 Ti/TU102/SM75，单卡22GiB、NVLink NV2。平台：vLLM-2080Ti-Definitive v0.3.8（vLLM 0.34.0、CUDA 13.0、FlashInfer 0.7.3），及本地Turbo SM75 v0.2.0衍生档。**
+
+| 真机实验 | 优化前 → 优化后 | 结果 |
+| --- | ---: | --- |
+| 空闲第二卡协作FFN，37,713词元冷预填 | 1515.8 → 2114.1 tok/s | **+39.5%** |
+| 512K分配下，131,192词元冷预填 | 1178.5 → 1459.8 tok/s | **+23.9%** |
+| NVLink直传，等量512MiB | 6.20 → 47.09 GB/s | **7.6倍传输**（不是整模倍数） |
+| vLLM双自然256K，静态KV池 | 92.01 → 93.13 tok/s 聚合 | KV启动容量+25.2%，3072个输出ID全一致 |
+| Turbo双独立512K分配，同自然256K输入 | 102.16 → 102.50 tok/s 聚合 | 固定草稿输出指纹一致 |
+| vLLM双路短输入合成长续写 | **454.72 tok/s** 聚合 | 草稿接受率100%；真实长文仅16.09% |
+
+**如何复刻：**
+
+1. 先执行 `nvidia-smi topo -m`、`nvidia-smi nvlink -s`、`numactl --hardware`，确认双卡P2P和NUMA拓扑。
+2. 按[vLLM官方社区v0.3.8版本配置](https://github.com/weicj/vLLM-2080Ti-Definitive/blob/v0.3.8/profiles/muse15-30b/int4_w4a8/2x16G/tp2/dflash2-fp8kv-2x262K-text-image.env)设TP2、2路、262144上下文、FP8 KV、FP16草稿KV、DFlash2深度7、显存比例0.91、batch 1024、关闭可扩展KV，使用相同256185/256158词元冷输入及1536输出上限做至少3次配对，检查输出与首字、重叠吞吐。
+3. Turbo方向：利用空闲卡常驻FFN权重、NVLink传中间激活；有新请求立即归还辅助卡。FlashInfer方向：独立预编译SM75 JIT缓存（真实冷编译100–247秒，随后CPU缓存加载0.013–0.025秒），不混淆启动与解码速度。
+4. [下载完整中英文技术报告、脱敏数据和算术复算脚本](https://github.com/0791zl/sm75-streambench/releases/download/v0.1.0-preview/sm75-case-study-public.tar.gz)。[下载完整工具源码或wheel](https://github.com/0791zl/sm75-streambench/releases/tag/v0.1.0-preview)。按报告的正式版本、参数、安全测试流程和自有夹具复现；不要在正在服务用户的机器上直接压测。
+
+说明：以上是此前真实双卡实验，而不是本工具的GPU成绩；512K是分配容量，不是此次满512K输入实测；FFN协作候选补丁和原始私人夹具暂未公开，尚不能仅凭下载实现一键复刻。未达每路70 tok/s的多路长文和新Turbo v0.3.0尚未通过实机验收，不将其说成已优化成功。后续公布可独立复刻的补丁与夹具。
+
+---
+
+
 **Hardware and platforms.** Two RTX 2080 Ti cards modified to 22 GiB each (TU102, compute capability 7.5), NVLink NV2, both on the same CPU NUMA domain. Experiments: vLLM-2080Ti-Definitive v0.3.8 (vLLM 0.34.0/CUDA 13.0/FlashInfer 0.7.3) and a local Turbo SM75 v0.2.0-derived build; Muse Glimmer 1.5 30B INT4.
 
 ### What changed and how to reproduce
